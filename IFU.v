@@ -26,10 +26,10 @@ module IFU(
 	output [31:0] PC
     );
 	
-	// ָ����� im
+	// im definition
 	reg [31:0] im [0:4095];
 	
-	// �м����
+	// temp var
 	wire [31:0] Now_PC;
 	wire [23:0] Addr;
 
@@ -38,10 +38,10 @@ module IFU(
 		$readmemh("code.txt", im);
 	end
 
-	// ʵ����PC
+	// PC module
 	PC pc(.Next_PC(Next_PC), .clk(clk), .reset(reset), .Now_PC(Now_PC));
 	
-	// ������
+	// output
 	assign PC = Now_PC;
 	assign Addr = ((Now_PC - 32'h3000) >> 2'b10);
 	assign Instr = im[Addr];

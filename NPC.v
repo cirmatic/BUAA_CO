@@ -31,14 +31,14 @@ module NPC(
 	 
 	 wire [31:0] Branch_Addr, J_Addr;
 	 
-	 // �����֧����ת��ַ
+	 // calculate j/b addr
 	 assign Branch_Addr = (offset << 2'b10) + PC + 32'b100;
 	 assign J_Addr = { PC[31:28], tarAddr, {2{1'b0}} };
 	 
-	 // PC_plus_4 ��ֵ
+	 // PC_plus_4 
 	 assign PC_plus_4 = PC + 32'b100;
 	 
-	 // Next_PC ��ֵ
+	 // Next_PC 
 	 always @(*)
 		begin
 			if (J_Op == 3'b0)

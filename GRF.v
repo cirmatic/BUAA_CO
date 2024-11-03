@@ -31,15 +31,15 @@ module GRF(
 	output [31:0] RD2
 	);
 
-	// �Ĵ����Ѻ�i����
+	// define reg group
 	reg [31:0] register [0:31];
 	integer i;
 	
-	// �Ĵ���������߼�
+	// connect output
 	assign RD1 = register[A1];
 	assign RD2 = register[A2];
 	
-	// �Ĵ�����д���߼�
+	// write reg
 	always @(posedge clk)
 		begin
 			if(reset == 1'b1)

@@ -27,7 +27,7 @@ module ALU(
 	output reg [31:0] Result
     );
 	
-	// Zero�����߼�
+	// calculate Zero
 	always @(*) 
 	    begin
 			if (Branch_Op == 3'b1)
@@ -48,7 +48,7 @@ module ALU(
 				end
 		end
 	
-	// Result�����߼�������߼���
+	// calculate Result
 	always @(*)
 		begin
 			if (OP == 3'b0)
