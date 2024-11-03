@@ -33,10 +33,10 @@ module DM(
 	 reg [31:0] ram [0:3071];
 	 integer i;
 	 wire [31:0] LData;
-	 wire [23:0] writeReg, readReg;
+	 wire [13:2] writeReg, readReg;
 
-	 assign writeReg = A[25:2] >> 2;
-	 assign readReg = A[25:2] >> 2;
+	 assign writeReg = A[13:2];
+	 assign readReg = A[13:2];
 
 	 LS_Control ls_control(.A(A), .RD(ram[readReg]), .BHExt(BHExt), .LData(LData));
 	

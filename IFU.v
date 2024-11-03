@@ -29,7 +29,7 @@ module IFU(
 	// ָ����� im
 	reg [31:0] im [0:4095];
 	
-	// �м����
+	// �м����
 	wire [31:0] Now_PC;
 	wire [23:0] Addr;
 
