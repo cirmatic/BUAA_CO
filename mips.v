@@ -79,7 +79,7 @@ module mips(
 	GRF grf(.A1(A1), .A2(A2), .A3(A3), .WD(WD), .WPC(WPC), .clk(clk), .reset(reset), .WE(RegWrite), 
 	.RD1(RD1), .RD2(RD2));
 
-	ALU alu(.Src_A(Src_A), .Src_B(Src_B), .OP(ALU_Op), .Zero(Zero), .Result(ALU_Result));
+	ALU alu(.Src_A(Src_A), .Src_B(Src_B), .OP(ALU_Op), .Branch_Op(Branch_Op), .Zero(Zero),  .Result(ALU_Result));
 	
 	Extend extend(.imm(imm), .SignedExt(SignedExt), .out_imm(out_imm));
 

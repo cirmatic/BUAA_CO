@@ -37,7 +37,11 @@ module Branch(
 				end
 			else if (Branch_Op == 3'b10)
 				begin
-					Result = Branch & ~Zero;
+					Result = Branch & Zero;
+				end
+			else if (Branch_Op == 3'b11)
+				begin
+					Result = Branch & Zero;
 				end
 			else 
 				begin

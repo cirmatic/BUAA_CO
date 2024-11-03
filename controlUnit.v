@@ -12,7 +12,8 @@
 `define lbu 6'b100100
 `define beq 6'b000100
 `define bne 6'b000101
-
+`define bgtz 6'b000111
+`define sb  6'b101000
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -56,15 +57,15 @@ module controlUnit(
 
 	// output assign
 	assign BHExt = lbu;
-	assign BH = lbu | lb;
+	assign BH = lbu | lb | sb;
 	assign RaLink = jal;
 	assign MemtoReg = lbu | lb | lw;
-	assign ALUSrc = lbu | lb | sw | lw | lui | ori;
+	assign ALUSrc = lbu | lb | sb | sw | lw | lui | ori;
 	assign RegDst = add | sub;
 	assign RegWrite = lbu | lb | lw | jal | lui | ori | add | sub;
-	assign MemWrite = sw;
-	assign SignedExt = lbu | lb | bne | beq | sw | lw;
-	assign Branch = bne | beq;
+	assign MemWrite = sw | sb;
+	assign SignedExt = lbu | lb | sb | bne | beq | sw | lw | bgtz;
+	assign Branch = bne | beq | bgtz;
 	
 	// J_Op
 	always @(*)
@@ -123,6 +124,10 @@ module controlUnit(
 				begin
 					Branch_Op = 3'b10;
 				end
+			else if (bgtz == 1'b1)
+				begin
+					Branch_Op = 3'b11;
+				end
 			else 
 				begin
 					Branch_Op = 3'b0;
@@ -141,8 +146,10 @@ module controlUnit(
 	assign sw  = (opcode == `sw);
 	assign beq = (opcode == `beq);
 	assign bne = (opcode == `bne);
+	assign bgtz = (opcode == `bgtz);
 	assign lb  = (opcode == `lb);
 	assign lbu = (opcode == `lbu);
+	assign sb  = (opcode == `sb);
 
 endmodule
 

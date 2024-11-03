@@ -22,12 +22,31 @@ module ALU(
 	input [31:0] Src_A,
 	input [31:0] Src_B,
 	input [2:0] OP,
-	output Zero,
+	input [2:0] Branch_Op,
+	output reg Zero,
 	output reg [31:0] Result
     );
 	
 	// Zero�����߼�
-	assign Zero = (Src_A == Src_B) ? 1 : 0;
+	always @(*) 
+	    begin
+			if (Branch_Op == 3'b1)
+			    begin
+					Zero = (Src_A == Src_B);
+				end
+			else if (Branch_Op == 3'b10)
+				begin
+					Zero = (Src_A != Src_B);
+				end
+			else if (Branch_Op == 3'b11)
+				begin
+					Zero = (Src_A > 0);
+				end
+			else
+				begin
+					Zero = 1'b0;
+				end
+		end
 	
 	// Result�����߼�������߼���
 	always @(*)

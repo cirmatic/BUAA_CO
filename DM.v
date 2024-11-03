@@ -21,7 +21,7 @@
 module DM(
 	input [31:0] A,
 	input [31:0] WD,
-	input BH,
+	input BH,  // judge use LS or not
 	input BHExt,
 	input WE,
 	input [31:0] pc,
@@ -34,11 +34,12 @@ module DM(
 	 integer i;
 	 wire [31:0] LData;
 	 wire [13:2] writeReg, readReg;
+     wire [31:0] newWD;
 
 	 assign writeReg = A[13:2];
 	 assign readReg = A[13:2];
-
-	 LS_Control ls_control(.A(A), .RD(ram[readReg]), .BHExt(BHExt), .LData(LData));
+	
+	 LS_Control ls_control(.A(A), .RD(ram[readReg]), .BHExt(BHExt), .WD(WD), .LData(LData), .newWD(newWD));
 	
 	 // write ram
 	 always @(posedge clk)
@@ -54,9 +55,16 @@ module DM(
 				begin
 					if (WE == 1'b1)
 						begin
-							ram[writeReg] <= WD;
-							// write display
-							$display("@%h: *%h <= %h", pc, A, WD);
+							if (BH == 1'b1)
+							    begin
+									ram[writeReg] <= newWD;
+									$display("@%h: *%h <= %h", pc, A, newWD); //display write
+								end
+							else 
+								begin
+									ram[writeReg] <= WD;
+									$display("@%h: *%h <= %h", pc, A, WD); //display write
+								end
 						end
 					else 
 						begin
@@ -90,7 +98,9 @@ endmodule
 module LS_Control(
 	input [31:0] A,
 	input [31:0] RD,
+	input [31:0] WD,
 	input BHExt,
+	output reg [31:0] newWD,
 	output reg [31:0] LData
 	);
 
@@ -127,6 +137,31 @@ module LS_Control(
 			else if (BHExt == 1'b1)
 				begin
 					LData = { {24{1'b0}}, byte_data };
+				end
+		end
+
+	// shift WD into WByte according to A
+	always @(*)
+		begin
+			if (A[1:0] == 2'b0)
+			    begin
+				    newWD = { {24{1'b0}}, WD[7:0] };
+				end
+			else if (A[1:0] == 2'b1)
+				begin
+					newWD = { {16{1'b0}}, WD[7:0], {8{1'b0}} };
+				end
+			else if (A[1:0] == 2'b10)
+				begin
+					newWD = { {8{1'b0}}, WD[7:0], {16{1'b0}} };
+				end
+			else if (A[1:0] == 2'b11)
+				begin
+					newWD = { WD[7:0], {24{1'b0}} };
+				end
+			else
+				begin
+					newWD = WD;
 				end
 		end
 	
