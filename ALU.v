@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -19,10 +20,10 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module ALU(
-	input [31:0] Src_A,
-	input [31:0] Src_B,
-	input [2:0] OP,
-	input [2:0] Branch_Op,
+	input wire [31:0] Src_A,
+	input wire [31:0] Src_B,
+	input wire [2:0] OP,
+	input wire [2:0] Branch_Op,
 	output reg Zero,
 	output reg [31:0] Result
     );

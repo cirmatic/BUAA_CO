@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -19,13 +20,13 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module NPC(	
-	input [31:0] PC,
-	input [31:0] offset,
-	input If_Branch,
-	input [25:0] tarAddr,
-	input [31:0] rs,
-	input [2:0] J_Op,
-	output [31:0] PC_plus_4,
+	input wire [31:0] PC,
+	input wire [31:0] offset,
+	input wire If_Branch,
+	input wire [25:0] tarAddr,
+	input wire [31:0] rs,
+	input wire [2:0] J_Op,
+	output wire [31:0] PC_plus_4,
 	output reg [31:0] Next_PC
     );
 	 
@@ -73,7 +74,5 @@ module NPC(
 					Next_PC = PC;
 				end
 		end
-
-
 endmodule
 

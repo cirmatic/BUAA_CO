@@ -1,4 +1,6 @@
 `timescale 1ns / 1ps
+`default_nettype none
+
 `define add 6'b100000
 `define sub 6'b100010
 `define jr  6'b001000
@@ -34,26 +36,26 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module controlUnit(
-	input [31:26] opcode,
-	input [5:0] funct,
+	input wire [31:26] opcode,
+	input wire [5:0] funct,
 	
-	output BHExt,
-	output BH, 
-	output RaLink, 
-	output MemtoReg, 
-	output ALUSrc, 
-	output RegDst,	
-	output RegWrite, 
-	output MemWrite, 
-	output SignedExt, 
-	output Branch,
+	output wire BHExt,
+	output wire BH, 
+	output wire RaLink, 
+	output wire MemtoReg, 
+	output wire ALUSrc, 
+	output wire RegDst,	
+	output wire RegWrite, 
+	output wire MemWrite, 
+	output wire SignedExt, 
+	output wire Branch,
 	output reg [2:0] J_Op,
 	output reg [2:0] Branch_Op,
 	output reg [2:0] ALU_Op
     );
 
 	// var
-	wire add, sub, ori, lui, j, jal, jr, lw, sw, beq, bne, lb, lbu;
+	wire add, sub, ori, lui, j, jal, jr, lw, sw, beq, bne, bgtz, lb, lbu, sb;
 
 	// output assign
 	assign BHExt = lbu;

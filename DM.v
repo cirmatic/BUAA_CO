@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -19,14 +20,14 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module DM(
-	input [31:0] A,
-	input [31:0] WD,
-	input BH,  // judge use LS or not
-	input BHExt,
-	input WE,
-	input [31:0] pc,
-	input clk,
-	input reset, 
+	input wire [31:0] A,
+	input wire [31:0] WD,
+	input wire BH,  // judge use LS or not
+	input wire BHExt,
+	input wire WE,
+	input wire [31:0] pc,
+	input wire clk,
+	input wire reset, 
 	output reg [31:0] RD
     );
 	 
@@ -96,10 +97,10 @@ endmodule
 
 
 module LS_Control(
-	input [31:0] A,
-	input [31:0] RD,
-	input [31:0] WD,
-	input BHExt,
+	input wire [31:0] A,
+	input wire [31:0] RD,
+	input wire [31:0] WD,
+	input wire BHExt,
 	output reg [31:0] newWD,
 	output reg [31:0] LData
 	);

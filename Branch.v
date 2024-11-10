@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -19,9 +20,9 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module Branch(
-	input Branch,
-	input Zero,
-	input [2:0] Branch_Op,
+	input wire Branch,
+	input wire Zero,
+	input wire [2:0] Branch_Op,
 	output reg Result
     );
 

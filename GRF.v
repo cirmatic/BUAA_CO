@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -19,16 +20,16 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module GRF(
-	input [4:0] A1,
-	input [4:0] A2,
-	input [4:0] A3,
-	input [31:0] WD,
-	input clk,
-	input reset,
-	input WE,
-	input [31:0] WPC,
-	output [31:0] RD1,
-	output [31:0] RD2
+	input wire [4:0] A1,
+	input wire [4:0] A2,
+	input wire [4:0] A3,
+	input wire [31:0] WD,
+	input wire clk,
+	input wire reset,
+	input wire WE,
+	input wire [31:0] WPC,
+	output wire [31:0] RD1,
+	output wire [31:0] RD2
 	);
 
 	// define reg group
