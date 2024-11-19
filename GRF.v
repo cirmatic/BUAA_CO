@@ -34,7 +34,7 @@ module GRF(
 
 	// define reg group
 	reg [31:0] register [0:31];
-	integer i;
+	integer i = 0;
 	
 	// connect output
 	assign RD1 = register[A1];
@@ -62,8 +62,6 @@ module GRF(
 								begin
 									register[A3] <= WD;
 								end
-							//$display("%d@%h: $%d <= %h", $time, WPC, A3, WD);	// display addr & value
-							$display("@%h: $%d <= %h", WPC, A3, WD);
 						end
 					else 
 						begin

@@ -16,6 +16,22 @@
 `define bne 6'b000101
 `define bgtz 6'b000111
 `define sb  6'b101000
+`define lh  6'b100001
+`define sh  6'b101001
+`define and 6'b100100
+`define or  6'b100101
+`define slt 6'b101010
+`define sltu 6'b101011
+`define addi 6'b001000
+`define andi 6'b001100
+`define mult 6'b011000
+`define multu 6'b011001
+`define div  6'b011010
+`define divu 6'b011011
+`define mfhi 6'b010000
+`define mflo 6'b010010
+`define mthi 6'b010001
+`define mtlo 6'b010011
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -40,7 +56,8 @@ module controlUnit(
 	input wire [5:0] funct,
 	
 	output wire BHExt,
-	output wire BH, 
+	output wire Byte, 
+	output wire Half,
 	output wire RaLink, 
 	output wire MemtoReg, 
 	output wire ALUSrc, 
@@ -49,26 +66,35 @@ module controlUnit(
 	output wire MemWrite, 
 	output wire SignedExt, 
 	output wire Branch,
+	output wire start, 
+	output wire mfhl,
+	output wire MD_nop,
 	output reg [2:0] J_Op,
 	output reg [2:0] Branch_Op,
-	output reg [2:0] ALU_Op
+	output reg [3:0] ALU_Op,
+	output reg [3:0] MD_Op
     );
 
 	// var
-	wire add, sub, ori, lui, j, jal, jr, lw, sw, beq, bne, lb, lbu, sb, bgtz;
+	wire add, sub, ori, lui, j, jal, jr, lw, sw, beq, bne, lb, lbu, sb, bgtz, lh, sh, 
+	and_instr, or_instr, slt, sltu, addi, andi, mult, multu, div, divu, mfhi, mflo, mthi, mtlo;
 
 	// output assign
-	assign BHExt = lbu;
-	assign BH = lbu | lb | sb;
+	assign BHExt = lb | lh;
+	assign Byte = lbu | lb | sb;
+	assign Half = lh | sh;
 	assign RaLink = jal;
-	assign MemtoReg = lbu | lb | lw;
-	assign ALUSrc = lbu | lb | sb | sw | lw | lui | ori;
-	assign RegDst = add | sub;
-	assign RegWrite = lbu | lb | lw | jal | lui | ori | add | sub;
-	assign MemWrite = sw | sb;
-	assign SignedExt = lbu | lb | sb | bne | beq | sw | lw | bgtz;
+	assign MemtoReg = lbu | lb | lw | lh;
+	assign ALUSrc = lbu | lb | sb | sw | lw | lui | ori | lh | sh | addi | andi;
+	assign RegDst = add | sub | and_instr | or_instr | slt | sltu | mfhi | mflo;
+	assign RegWrite = lbu | lb | lw | lh | jal | lui | ori | add | sub | and_instr | or_instr | slt | sltu | addi | andi | mfhi | mflo;
+	assign MemWrite = sw | sb | sh;
+	assign SignedExt = lbu | lb | sb | bne | beq | sw | lw | bgtz | lh | sh | addi;
 	assign Branch = bne | beq | bgtz;
-	
+	assign start = mult | multu | div | divu;
+	assign mfhl = mfhi | mflo;
+	assign MD_nop = mfhi | mflo | mthi | mtlo;
+
 	// J_Op
 	always @(*)
 		begin
@@ -93,25 +119,37 @@ module controlUnit(
 	// ALU_Op
 	always @(*)
 		begin
-			if (add == 1'b1)
+			if (add == 1'b1 || addi == 1'b1)
 				begin
-					ALU_Op = 3'b0;
+					ALU_Op = 4'b0;
 				end
 			else if (sub == 1'b1)
 				begin
-					ALU_Op = 3'b1;
+					ALU_Op = 4'b1;
 				end
-			else if (ori == 1'b1)
+			else if (ori == 1'b1 || or_instr == 1'b1)
 				begin
-					ALU_Op = 3'b10;
+					ALU_Op = 4'b10;
 				end
 			else if (lui == 1'b1)
 				begin
-					ALU_Op =3'b11;
+					ALU_Op = 4'b11;
+				end
+			else if (and_instr == 1'b1 || andi == 1'b1)
+				begin
+					ALU_Op = 4'b100;
+				end
+			else if (slt == 1'b1)
+				begin
+					ALU_Op = 4'b101;
+				end
+			else if (sltu == 1'b1)
+				begin
+					ALU_Op = 4'b110;
 				end
 			else 
 				begin
-					ALU_Op = 3'b0;
+					ALU_Op = 4'b0;
 				end
 		end
 		
@@ -135,11 +173,64 @@ module controlUnit(
 					Branch_Op = 3'b0;
 				end
 		end
+
+	// MD_Op
+	always @(*) 
+	    begin
+			if (mult == 1'b1)
+			    begin
+					MD_Op = 4'b0001;
+				end
+			else if (multu == 1'b1)
+				begin
+					MD_Op = 4'b0010;
+				end
+			else if (div == 1'b1)
+				begin
+					MD_Op = 4'b0011;
+				end
+			else if (divu == 1'b1)
+				begin
+					MD_Op = 4'b0100;
+				end
+			else if (mfhi == 1'b1)
+				begin
+					MD_Op = 4'b0101;
+				end
+			else if (mflo == 1'b1)
+				begin
+					MD_Op = 4'b0110;
+				end
+			else if (mthi == 1'b1)
+				begin
+					MD_Op = 4'b0111;
+				end
+			else if (mtlo == 1'b1)
+				begin
+					MD_Op = 4'b1000;
+				end
+			else 
+				begin
+					MD_Op = 4'b0000;
+				end
+		end
 		
 	// recognize operation
 	assign add = (opcode == 6'b000000) && (funct == `add);
 	assign sub = (opcode == 6'b000000) && (funct == `sub);
+	assign and_instr = (opcode == 6'b000000 && funct == `and);
+	assign or_instr  = (opcode == 6'b000000 && funct == `or);
+	assign slt = (opcode == 6'b000000) && (funct == `slt);
+	assign sltu = (opcode == 6'b000000) && (funct == `sltu);
 	assign jr  = (opcode == 6'b000000) && (funct == `jr);
+	assign mult = (opcode == 6'b000000) && (funct == `mult);
+	assign multu = (opcode == 6'b000000) && (funct == `multu);
+	assign div = (opcode == 6'b000000) && (funct == `div);
+	assign divu = (opcode == 6'b000000) && (funct == `divu);
+	assign mfhi = (opcode == 6'b000000) && (funct == `mfhi);
+	assign mflo = (opcode == 6'b000000) && (funct == `mflo);
+	assign mthi = (opcode == 6'b000000) && (funct == `mthi);
+	assign mtlo = (opcode == 6'b000000) && (funct == `mtlo);
 	assign ori = (opcode == `ori);
 	assign lui = (opcode == `lui);
 	assign j   = (opcode == `j);
@@ -152,6 +243,10 @@ module controlUnit(
 	assign lb  = (opcode == `lb);
 	assign lbu = (opcode == `lbu);
 	assign sb  = (opcode == `sb);
+	assign lh  = (opcode == `lh);
+	assign sh  = (opcode == `sh);
+	assign addi = (opcode == `addi);
+	assign andi = (opcode == `andi);
 
 endmodule
 

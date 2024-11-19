@@ -24,32 +24,19 @@ module IFU(
 	input wire clk,
 	input wire reset,
 	input wire EN_F,
-	output wire [31:0] Instr,
 	output wire [31:0] PC
     );
-	
-	// im definition
-	reg [31:0] im [0:4095];
 	
 	// temp var
 	wire [31:0] Now_PC;
 	wire [31:0] temp;
-	wire [23:0] Addr;
-
-	initial begin
-		$readmemh("E:\\verilog\\p5\\code.txt", im);
-		//$readmemh("code.txt", im);
-	end
 
 	// PC module
 	PC pc(.Next_PC(Next_PC), .clk(clk), .reset(reset), .EN_F(EN_F), 
 	      .Now_PC(Now_PC));
 	
-	// output
+	// output PC
 	assign PC = Now_PC;
-	assign temp = ((Now_PC - 32'h3000) >> 2'b10);
-	assign Addr = temp[23:0];
-	assign Instr = im[Addr];
 	
 endmodule
 

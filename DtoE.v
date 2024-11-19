@@ -24,14 +24,18 @@ module DtoE(
     input wire reset,
     input wire clr_E,
     input wire BHExt_D2,
-    input wire BH_D2,
+    input wire Byte_D2,
+    input wire Half_D2,
     input wire RaLink_D2,
     input wire MemtoReg_D2,
     input wire ALUSrc_D2,
     input wire RegDst_D2,
     input wire RegWrite_D2,
     input wire MemWrite_D2,
-    input wire [2:0] ALU_Op_D2,
+    input wire start_D2,
+    input wire mfhl_D2,
+    input wire [3:0] ALU_Op_D2,
+    input wire [3:0] MD_Op_D2,
     input wire [31:0] RD1_D2,
     input wire [31:0] RD2_D2,
     input wire [4:0] Rs_D2,
@@ -42,14 +46,18 @@ module DtoE(
     input wire [31:0] PC_D2,
 
     output wire BHExt_E1,
-    output wire BH_E1,
+    output wire Byte_E1,
+    output wire Half_E1,
     output wire RaLink_E1, 
     output wire MemtoReg_E1,
     output wire ALUSrc_E1,
     output wire RegDst_E1,
     output wire RegWrite_E1,
     output wire MemWrite_E1,
-    output wire [2:0] ALU_Op_E1,
+    output wire start_E1,
+    output wire mfhl_E1,
+    output wire [3:0] ALU_Op_E1,
+    output wire [3:0] MD_Op_E1, 
     output wire [31:0] RD1_E1,
     output wire [31:0] RD2_E1,
     output wire [4:0] Rs_E1,
@@ -62,14 +70,18 @@ module DtoE(
 
 
     reg BHExt;
-    reg BH;
+    reg Byte;
+    reg Half;
     reg RaLink;
     reg MemtoReg;
     reg ALUSrc;
     reg RegDst;
     reg RegWrite;
     reg MemWrite;
-    reg [2:0] ALU_Op;
+    reg start;
+    reg mfhl;
+    reg [3:0] ALU_Op;
+    reg [3:0] MD_Op;
     reg [31:0] RD1;
     reg [31:0] RD2;
     reg [4:0] Rs;
@@ -80,14 +92,18 @@ module DtoE(
     reg [31:0] PC;
 
     assign BHExt_E1 = BHExt;
-    assign BH_E1 = BH;
+    assign Byte_E1 = Byte;
+    assign Half_E1 = Half;
     assign RaLink_E1 = RaLink;
     assign MemtoReg_E1 = MemtoReg;
     assign ALUSrc_E1 = ALUSrc;
     assign RegDst_E1 = RegDst;
     assign RegWrite_E1 = RegWrite;
     assign MemWrite_E1 = MemWrite;
+    assign start_E1 = start;
+    assign mfhl_E1 = mfhl;
     assign ALU_Op_E1 = ALU_Op;
+    assign MD_Op_E1 = MD_Op;
     assign RD1_E1 = RD1; 
     assign RD2_E1 = RD2;
     assign Rs_E1 = Rs;
@@ -102,14 +118,18 @@ module DtoE(
             if (reset == 1'b1)
                 begin
                     BHExt <= 1'b0;
-                    BH <= 1'b0;
+                    Byte <= 1'b0;
+                    Half <= 1'b0;
                     RaLink <= 1'b0;
                     MemtoReg <= 1'b0;
                     ALUSrc <= 1'b0;
                     RegDst <= 1'b0;
                     RegWrite <= 1'b0;
                     MemWrite <= 1'b0;
-                    ALU_Op <= 3'b0;
+                    start <= 1'b0;
+                    mfhl <= 1'b0;
+                    ALU_Op <= 4'b0;
+                    MD_Op <= 4'b0;
                     RD1 <= 32'b0;
                     RD2 <= 32'b0;
                     Rs <= 5'b0;
@@ -122,14 +142,18 @@ module DtoE(
             else if (clr_E == 1'b1)
                 begin
                     BHExt <= 1'b0;
-                    BH <= 1'b0;
+                    Byte <= 1'b0;
+                    Half <= 1'b0;
                     RaLink <= 1'b0;
                     MemtoReg <= 1'b0;
                     ALUSrc <= 1'b0;
                     RegDst <= 1'b0;
                     RegWrite <= 1'b0;
                     MemWrite <= 1'b0;
-                    ALU_Op <= 3'b0;
+                    start <= 1'b0;
+                    mfhl <= 1'b0;
+                    ALU_Op <= 4'b0;
+                    MD_Op <= 4'b0;
                     RD1 <= 32'b0;
                     RD2 <= 32'b0;
                     Rs <= 5'b0;
@@ -142,14 +166,18 @@ module DtoE(
             else 
                 begin
                     BHExt <= BHExt_D2;
-                    BH <= BH_D2;
+                    Byte <= Byte_D2;
+                    Half <= Half_D2;
                     RaLink <= RaLink_D2;
                     MemtoReg <= MemtoReg_D2;
                     ALUSrc <= ALUSrc_D2;
                     RegDst <= RegDst_D2;
                     RegWrite <= RegWrite_D2;
                     MemWrite <= MemWrite_D2;
+                    start <= start_D2;
+                    mfhl <= mfhl_D2;
                     ALU_Op <= ALU_Op_D2;
+                    MD_Op <= MD_Op_D2;
                     RD1 <= RD1_D2;
                     RD2 <= RD2_D2; 
                     Rs <= Rs_D2;

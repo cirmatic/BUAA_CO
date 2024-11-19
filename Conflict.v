@@ -28,12 +28,15 @@ module Conflict(
     input wire [2:0] J_Op_D,
     input wire [4:0] Rs_D,
     input wire [4:0] Rt_D,
+    input wire MD_nop_D,
 
     input wire [4:0] Rs_E,
     input wire [4:0] Rt_E,
     input wire RegWrite_E,
     input wire MemtoReg_E,
     input wire [4:0] WriteReg_E,
+    input wire start_E,
+    input wire busy_E,
 
     input wire MemtoReg_M,
     input wire RegWrite_M,
@@ -53,7 +56,7 @@ module Conflict(
     output reg clr_E
     );
 
-    // load and Branch and jr nop
+    // load and Branch and jr and MD nop
     always @(*)
         begin
             if (MemtoReg_E == 1'b1 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E)) // E is lw0
@@ -61,7 +64,7 @@ module Conflict(
                     EN_F = 1'b0;
                     EN_D = 1'b0;
                     clr_E = 1'b1;
-                end
+                end 
             else if (Branch_D == 1'b1 && RegWrite_E == 1'b1 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E) ) //Branch and E is ALU
                 begin
                     EN_F = 1'b0;
@@ -86,6 +89,12 @@ module Conflict(
                     EN_D = 1'b0;
                     clr_E = 1'b1;
                 end
+            else if ((start_E == 1'b1 && MD_nop_D == 1'b1) || (busy_E == 1'b1 && MD_nop_D == 1'b1))
+                begin
+                    EN_F = 1'b0;
+                    EN_D = 1'b0;
+                    clr_E = 1'b1;
+                end
             else 
                 begin
                     EN_F = 1'b1;
@@ -93,6 +102,7 @@ module Conflict(
                     clr_E = 1'b0;
                 end
         end
+    
 
     // Src_A_E choosing
     always @(*)
