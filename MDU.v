@@ -26,7 +26,7 @@ module MDU(
     input wire [31:0] A,
     input wire [31:0] B,
     input wire [3:0] MD_Op,
-    input wire start,
+    input wire Start,
     
     output reg [31:0] HiLo,
     output wire Busy
@@ -59,7 +59,7 @@ module MDU(
     // MUX HiLo
     always @(*) 
         begin
-           if (start == 1'b0 && busy == 1'b0) 
+           if (Start == 1'b0 && busy == 1'b0) 
                begin
                     case (MD_Op)
                         mfhi:
@@ -72,13 +72,13 @@ module MDU(
                             end
                         default 
                             begin
-                                HiLo = HiLo; 
+                                HiLo = LO; 
                             end
                     endcase
                end
             else 
                 begin
-                    HiLo = HI; 
+                    HiLo = LO; 
                 end
         end
 
@@ -91,7 +91,7 @@ module MDU(
                     opType <= 1'b0;
                     cnt <= 4'b0;
                 end
-            else if (start == 1'b1)
+            else if (Start == 1'b1)
                 begin
                     if (MD_Op == mult || MD_Op == multu)
                         begin
@@ -108,7 +108,7 @@ module MDU(
                     busy <= 1'b1;
                     cnt <= 4'b1;
                 end
-            else if (start == 1'b0 && busy == 1'b1)
+            else if (Start == 1'b0 && busy == 1'b1)
                 begin
                     if ((opType == 1'b0 && cnt == max_mult) || (opType == 1'b1 && cnt == max_div))
                         begin
@@ -136,11 +136,10 @@ module MDU(
                 begin
                     temp_hi <= 32'b0;
                     temp_lo <= 32'b0;
-                    HiLo <= 32'b0;
                     HI <= 32'b0;
                     LO <= 32'b0;
                 end
-            else if (start == 1'b1)
+            else if (Start == 1'b1)
                 begin
                      case (MD_Op)
                         mult:
@@ -153,11 +152,39 @@ module MDU(
                             end
                         div:
                             begin
-                                {temp_hi, temp_lo} <= {($signed(A) % $signed(B)), ($signed(A) / $signed(B))};
+                                if (B == 32'b0)
+                                    begin
+                                        if (busy == 1'b1)
+                                            begin
+                                                {temp_hi, temp_lo} <= {temp_hi, temp_lo};                                               
+                                            end
+                                        else 
+                                            begin
+                                                {temp_hi, temp_lo} <= {HI, LO};
+                                            end
+                                    end
+                                else 
+                                    begin
+                                        {temp_hi, temp_lo} <= {($signed(A) % $signed(B)), ($signed(A) / $signed(B))};
+                                    end
                             end
                         divu:
                             begin
-                                {temp_hi, temp_lo} <= {(A % B), (A / B)};
+                                if (B == 32'b0)
+                                    begin
+                                        if (busy == 1'b1)
+                                            begin
+                                                {temp_hi, temp_lo} <= {temp_hi, temp_lo};
+                                            end
+                                        else 
+                                            begin
+                                                {temp_hi, temp_lo} <= {HI, LO};
+                                            end
+                                    end
+                                else 
+                                    begin
+                                        {temp_hi, temp_lo} <= {(A % B), (A / B)};
+                                    end
                             end
                         default 
                             begin
@@ -169,22 +196,6 @@ module MDU(
             else if (busy == 1'b0)
                 begin
                     case (MD_Op)
-                        mult:
-                            begin
-                                {temp_hi, temp_lo} <= $signed(A) * $signed(B);
-                            end
-                        multu:
-                            begin
-                                {temp_hi, temp_lo} <= A * B;
-                            end
-                        div:
-                            begin
-                                {temp_hi, temp_lo} <= {($signed(A) % $signed(B)), ($signed(A) / $signed(B))};
-                            end
-                        divu:
-                            begin
-                                {temp_hi, temp_lo} <= {(A % B), (A / B)};
-                            end
                         mthi:
                             begin
                                 HI <= A;

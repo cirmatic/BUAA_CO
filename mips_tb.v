@@ -72,6 +72,12 @@ module mips_tb;
     end
 
     always @(posedge clk) begin
+   /*     if (~reset) begin
+            if (w_grf_we && (w_grf_addr != 0)) begin
+                $display("%d@%h: $%d <= %h", $time, w_inst_addr, w_grf_addr, w_grf_wdata);
+            end
+        end
+*/
         if (reset) for (i = 0; i < 4096; i = i + 1) data[i] <= 0;
         else if (|m_data_byteen) begin
             data[fixed_addr >> 2] <= fixed_wdata;

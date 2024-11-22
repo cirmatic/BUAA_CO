@@ -70,6 +70,7 @@ module DM(
 				end
 			else 
 				begin
+					m_data_wdata = 32'b0;
 				    m_data_byteen = 3'b0;
 				end
 		end
@@ -112,6 +113,7 @@ module LS_Control(
 		begin
 			if (Byte == 1'b1)
 			    begin
+					half_data = 16'b0;
 					if (A[1:0] == 2'b0)
 						begin
 							byte_data = temp_RD[7:0];
@@ -135,6 +137,7 @@ module LS_Control(
 				end
 			else if (Half == 1'b1)
 			    begin
+					byte_data = 8'b0;
 					if (A[1] == 1'b0)
 					    begin
 							half_data = temp_RD[15:0];

@@ -24,6 +24,7 @@ module IFU(
 	input wire clk,
 	input wire reset,
 	input wire EN_F,
+
 	output wire [31:0] PC
     );
 	
@@ -44,7 +45,7 @@ module PC(
 	input wire [31:0] Next_PC,
 	input wire clk,
 	input wire reset,
-	input wire EN_F,
+	input wire EN_F,		
 	output wire [31:0] Now_PC
 	);
 	

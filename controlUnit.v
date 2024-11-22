@@ -66,8 +66,8 @@ module controlUnit(
 	output wire MemWrite, 
 	output wire SignedExt, 
 	output wire Branch,
-	output wire start, 
-	output wire mfhl,
+	output wire Start, 
+	output wire Mfhl,
 	output wire MD_nop,
 	output reg [2:0] J_Op,
 	output reg [2:0] Branch_Op,
@@ -91,8 +91,8 @@ module controlUnit(
 	assign MemWrite = sw | sb | sh;
 	assign SignedExt = lbu | lb | sb | bne | beq | sw | lw | bgtz | lh | sh | addi;
 	assign Branch = bne | beq | bgtz;
-	assign start = mult | multu | div | divu;
-	assign mfhl = mfhi | mflo;
+	assign Start = mult | multu | div | divu;
+	assign Mfhl = mfhi | mflo;
 	assign MD_nop = mfhi | mflo | mthi | mtlo;
 
 	// J_Op

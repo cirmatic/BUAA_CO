@@ -70,6 +70,7 @@ module mips(
 
 	/*********************D     area****************************/
 	// ByPass line
+	wire [31:0] RegData_E;
 	wire [31:0] RegData_M;
 	wire [2:0] ByPass_Rs_D, ByPass_Rt_D;
 	// controlUnit line
@@ -77,7 +78,7 @@ module mips(
 
 	wire [2:0] Branch_Op_D;
 	wire [3:0] ALU_Op_D, MD_Op_D;
-	wire BHExt_D, Byte_D, Half_D, RaLink_D, MemtoReg_D, ALUSrc_D, RegDst_D, RegWrite_D, MemWrite_D, SignedExt_D, Branch_D, start_D, mfhl_D, MD_nop_D;
+	wire BHExt_D, Byte_D, Half_D, RaLink_D, MemtoReg_D, ALUSrc_D, RegDst_D, RegWrite_D, MemWrite_D, SignedExt_D, Branch_D, Start_D, Mfhl_D, MD_nop_D;
 	// NPC line 
 	wire [25:0] tarAddr_D;
 	wire [31:0] offset_D;
@@ -106,7 +107,9 @@ module mips(
 	assign A1_D = Instr_D[25:21];
 	assign A2_D = Instr_D[20:16];
 	// NPC input
-	assign j_Reg_D = (ByPass_Rs_D == 3'b1) ? RegData_M : RD1_D;
+	assign j_Reg_D = (ByPass_Rs_D == 3'b1) ? RegData_E :
+	                 (ByPass_Rs_D == 3'b10) ? RegData_M : RD1_D;
+
 	assign offset_D = out_imm_D;
 	assign tarAddr_D = Instr_D[25:0];
 	// Extend input
@@ -116,12 +119,14 @@ module mips(
 	assign Rt_D = Instr_D[20:16];
 	assign Rd_D = Instr_D[15:11];
 	// Branch input
-	assign Branch_RD1_D = (ByPass_Rs_D == 3'b1) ? RegData_M : RD1_D;
-	assign Branch_RD2_D = (ByPass_Rt_D == 3'b1) ? RegData_M : RD2_D;
+	assign Branch_RD1_D = (ByPass_Rs_D == 3'b1) ? RegData_E : 
+	                      (ByPass_Rs_D == 3'b10) ? RegData_M : RD1_D;
+	assign Branch_RD2_D = (ByPass_Rt_D == 3'b1) ? RegData_E :
+	                      (ByPass_Rt_D == 3'b10) ? RegData_M : RD2_D;
 
 	controlUnit controlunit(.opcode(opcode_D), .funct(funct_D),
 		.BHExt(BHExt_D), .Byte(Byte_D), .Half(Half_D), .RaLink(RaLink_D), .MemtoReg(MemtoReg_D), .ALUSrc(ALUSrc_D), 
-	.RegDst(RegDst_D), .RegWrite(RegWrite_D), .MemWrite(MemWrite_D), .SignedExt(SignedExt_D), .Branch(Branch_D), .start(start_D), .mfhl(mfhl_D),
+	.RegDst(RegDst_D), .RegWrite(RegWrite_D), .MemWrite(MemWrite_D), .SignedExt(SignedExt_D), .Branch(Branch_D), .Start(Start_D), .Mfhl(Mfhl_D),
 	.J_Op(J_Op_D), .Branch_Op(Branch_Op_D), .ALU_Op(ALU_Op_D), .MD_Op(MD_Op_D), .MD_nop(MD_nop_D));
 
 	NPC npc(.PC(PC_D), .J_Op(J_Op_D), .j_Reg(j_Reg_D), .If_Branch(If_Branch_D), .tarAddr(tarAddr_D), .offset(offset_D), 
@@ -139,13 +144,13 @@ module mips(
 	wire [3:0] ALU_Op_E, MD_Op_E;
 	wire [4:0] Rs_E, Rt_E, Rd_E;
 	wire [31:0] RD1_E, RD2_E, Imm_E, PC_E, PC_plus_8_E;
-	wire BHExt_E, Byte_E, Half_E, RaLink_E, MemtoReg_E, ALUSrc_E, RegDst_E, RegWrite_E, MemWrite_E, SignedExt_E, Branch_E, start_E, mfhl_E;
+	wire BHExt_E, Byte_E, Half_E, RaLink_E, MemtoReg_E, ALUSrc_E, RegDst_E, RegWrite_E, MemWrite_E, SignedExt_E, Branch_E, Start_E, Mfhl_E;
 
 	DtoE d_to_e(.clk(clk), .reset(reset), .clr_E(clr_E), .BHExt_D2(BHExt_D), .Byte_D2(Byte_D), .Half_D2(Half_D), .RaLink_D2(RaLink_D), .MemtoReg_D2(MemtoReg_D), 
-	.ALUSrc_D2(ALUSrc_D), .RegDst_D2(RegDst_D), .RegWrite_D2(RegWrite_D), .MemWrite_D2(MemWrite_D), .start_D2(start_D), .mfhl_D2(mfhl_D), .ALU_Op_D2(ALU_Op_D), 
+	.ALUSrc_D2(ALUSrc_D), .RegDst_D2(RegDst_D), .RegWrite_D2(RegWrite_D), .MemWrite_D2(MemWrite_D), .Start_D2(Start_D), .Mfhl_D2(Mfhl_D), .ALU_Op_D2(ALU_Op_D), 
 	.MD_Op_D2(MD_Op_D), .RD1_D2(RD1_D), .RD2_D2(RD2_D), .Rs_D2(Rs_D), .Rt_D2(Rt_D), .Rd_D2(Rd_D), .Imm_D2(out_imm_D), .PC_D2(PC_D), .PC_plus_8_D2(PC_plus_8_D), 
 			.BHExt_E1(BHExt_E), .Byte_E1(Byte_E), .Half_E1(Half_E), .RaLink_E1(RaLink_E), .MemtoReg_E1(MemtoReg_E), 
-	.ALUSrc_E1(ALUSrc_E), .RegDst_E1(RegDst_E), .RegWrite_E1(RegWrite_E), .MemWrite_E1(MemWrite_E), .start_E1(start_E), .mfhl_E1(mfhl_E), .ALU_Op_E1(ALU_Op_E), 
+	.ALUSrc_E1(ALUSrc_E), .RegDst_E1(RegDst_E), .RegWrite_E1(RegWrite_E), .MemWrite_E1(MemWrite_E), .Start_E1(Start_E), .Mfhl_E1(Mfhl_E), .ALU_Op_E1(ALU_Op_E), 
 	.MD_Op_E1(MD_Op_E), .RD1_E1(RD1_E), .RD2_E1(RD2_E), .Rs_E1(Rs_E), .Rt_E1(Rt_E), .Rd_E1(Rd_E), .Imm_E1(Imm_E), .PC_E1(PC_E), .PC_plus_8_E1(PC_plus_8_E));
 
 	/***********************E     area***************************/
@@ -162,28 +167,31 @@ module mips(
 	wire [31:0] ALUOut_E;
 	// MDU line
 	wire [31:0] HiLo_E;
-	wire busy_E;
+	wire Busy_E;
 
 	// ALU input
 	assign Src_A_E = (ByPass_SrcA_E == 3'b0) ? RD1_E : 
-	                 (ByPass_SrcA_E == 3'b1) ? RegData_M : 
-					 (ByPass_SrcA_E == 3'b10) ? RegData_W : RD1_E;
+	                 (ByPass_SrcA_E == 3'b10) ? RegData_M : 
+					 (ByPass_SrcA_E == 3'b11) ? RegData_W : RD1_E;
 	assign Src_B_E = (ALUSrc_E == 1'b1) ? Imm_E :
 	                 (ByPass_SrcB_E == 3'b0) ? RD2_E :
-					 (ByPass_SrcB_E == 3'b1) ? RegData_M :
-					 (ByPass_SrcB_E == 3'b10) ? RegData_W : RD2_E ;
+					 (ByPass_SrcB_E == 3'b10) ? RegData_M :
+					 (ByPass_SrcB_E == 3'b11) ? RegData_W : RD2_E ;
     // MUX MemData
 	assign MemData_E = (ByPass_SrcB_E == 3'b0) ? RD2_E :
-					   (ByPass_SrcB_E == 3'b1) ? RegData_M :
-					   (ByPass_SrcB_E == 3'b10) ? RegData_W : RD2_E ;
+					   (ByPass_SrcB_E == 3'b10) ? RegData_M :
+					   (ByPass_SrcB_E == 3'b11) ? RegData_W : RD2_E ;
 	// MUX WriteReg
-    assign WriteReg_E = (RegDst_E == 1'b1) ? Rd_E : Rt_E;
+    assign WriteReg_E = (RaLink_E == 1'b1) ? 5'h1f :
+	                    (RegDst_E == 1'b1) ? Rd_E : Rt_E;
+	// MUX RegData
+	assign RegData_E = (RaLink_E == 1'b1) ? PC_plus_8_E : HiLo_E;
 
 	ALU alu(.Src_A(Src_A_E), .Src_B(Src_B_E), .ALU_OP(ALU_Op_E), 
 	        .ALUOut(ALUOut_E));
 
-	MDU mdu(.clk(clk), .reset(reset), .A(Src_A_E), .B(Src_B_E), .MD_Op(MD_Op_E), .start(start_E),
-	        .HiLo(HiLo_E), .Busy(busy_E));
+	MDU mdu(.clk(clk), .reset(reset), .A(Src_A_E), .B(Src_B_E), .MD_Op(MD_Op_E), .Start(Start_E),
+	        .HiLo(HiLo_E), .Busy(Busy_E));
 	/************************E     area****************************/
     wire BHExt_M;   
     wire Byte_M; 
@@ -192,33 +200,30 @@ module mips(
     wire MemtoReg_M; 
     wire RegWrite_M; 
     wire MemWrite_M;
-	wire mfhl_M;
+	wire Mfhl_M;
     wire [31:0] ALUOut_M; 
-	wire [31:0] HiLo_M;
     wire [31:0] MemData_M;  
-    wire [4:0] WriteReg_temp_M; 
+	wire [4:0] WriteReg_M;
 	wire [31:0] PC_M;
 	wire [31:0] PC_plus_8_M;
+	wire [31:0] RegData_temp_M;
  
 
 	EtoM e_to_m(.clk(clk), .reset(reset), .BHExt_E2(BHExt_E), .Byte_E2(Byte_E), .Half_E2(Half_E), .RaLink_E2(RaLink_E), .MemtoReg_E2(MemtoReg_E), .RegWrite_E2(RegWrite_E), 
-	.MemWrite_E2(MemWrite_E), .ALUOut_E2(ALUOut_E), .MemData_E2(MemData_E), .WriteReg_E2(WriteReg_E), .PC_E2(PC_E), .PC_plus_8_E2(PC_plus_8_E), .mfhl_E2(mfhl_E), .HiLo_E2(HiLo_E),
+	.MemWrite_E2(MemWrite_E), .ALUOut_E2(ALUOut_E), .MemData_E2(MemData_E), .WriteReg_E2(WriteReg_E), .PC_E2(PC_E), .PC_plus_8_E2(PC_plus_8_E), 
+	.Mfhl_E2(Mfhl_E), .RegData_E2(RegData_E),
 			.BHExt_M1(BHExt_M), .Byte_M1(Byte_M), .Half_M1(Half_M), .RaLink_M1(RaLink_M), .MemtoReg_M1(MemtoReg_M), .RegWrite_M1(RegWrite_M), 
-	.MemWrite_M1(MemWrite_M), .ALUOut_M1(ALUOut_M), .MemData_M1(MemData_M), .WriteReg_M1(WriteReg_temp_M), .PC_M1(PC_M), .PC_plus_8_M1(PC_plus_8_M), .mfhl_M1(mfhl_M), .HiLo_M1(HiLo_M));
+	.MemWrite_M1(MemWrite_M), .ALUOut_M1(ALUOut_M), .MemData_M1(MemData_M), .WriteReg_M1(WriteReg_M), .PC_M1(PC_M), .PC_plus_8_M1(PC_plus_8_M), 
+	.Mfhl_M1(Mfhl_M), .RegData_M1(RegData_temp_M));
 
 	/************************M     area****************************/
-	// M area line
-	wire [4:0] WriteReg_M;
 	// DM line 
 	wire [31:0] Addr_M;
 
 	wire [31:0] ReadData_M;
 
 	// MUX RegData_M
-	assign RegData_M = (mfhl_M == 1'b1) ? HiLo_M :
-	                   (RaLink_M == 1'b1) ? PC_plus_8_M : ALUOut_M;
-	// MUX WriteReg_M
-	assign WriteReg_M = (RaLink_M == 1'b1) ? 5'h1f : WriteReg_temp_M;
+	assign RegData_M = (Mfhl_M == 1'b1 || RaLink_M == 1'b1) ? RegData_temp_M : ALUOut_M;
     // DM input
 	assign Addr_M = ALUOut_M;
 	// outside dm
@@ -260,7 +265,7 @@ module mips(
 
 	// Conflict Unit
 	Conflict conflict(.Branch_D(Branch_D), .J_Op_D(J_Op_D), .Rs_D(Rs_D), .Rt_D(Rt_D), .MD_nop_D(MD_nop_D),
-	.Rs_E(Rs_E), .Rt_E(Rt_E), .RegWrite_E(RegWrite_E), .MemtoReg_E(MemtoReg_E), .WriteReg_E(WriteReg_E), .start_E(start_E), .busy_E(busy_E),
+	.Rs_E(Rs_E), .Rt_E(Rt_E), .RegWrite_E(RegWrite_E), .MemtoReg_E(MemtoReg_E), .WriteReg_E(WriteReg_E), .Start_E(Start_E), .Busy_E(Busy_E), .RaLink_E(RaLink_E), .Mfhl_E(Mfhl_E),
 	.MemtoReg_M(MemtoReg_M),  .RegWrite_M(RegWrite_M), .WriteReg_M(WriteReg_M), .WriteReg_W(WriteReg_W), .RegWrite_W(RegWrite_W),
 			.ByPass_Rs_D(ByPass_Rs_D), .ByPass_Rt_D(ByPass_Rt_D), .ByPass_SrcA_E(ByPass_SrcA_E), .ByPass_SrcB_E(ByPass_SrcB_E), .EN_F(EN_F), .EN_D(EN_D), .clr_E(clr_E));
 

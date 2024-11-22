@@ -2,8 +2,9 @@
 `default_nettype none
 
 `define Original_Data 3'b0
-`define M_Data 3'b1
-`define W_Data 3'b10
+`define E_Data 3'b1
+`define M_Data 3'b10
+`define W_Data 3'b11
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -35,8 +36,10 @@ module Conflict(
     input wire RegWrite_E,
     input wire MemtoReg_E,
     input wire [4:0] WriteReg_E,
-    input wire start_E,
-    input wire busy_E,
+    input wire Start_E,
+    input wire Busy_E,
+    input wire RaLink_E, 
+    input wire Mfhl_E,
 
     input wire MemtoReg_M,
     input wire RegWrite_M,
@@ -59,13 +62,13 @@ module Conflict(
     // load and Branch and jr and MD nop
     always @(*)
         begin
-            if (MemtoReg_E == 1'b1 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E)) // E is lw0
+            if (MemtoReg_E == 1'b1 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E)) // E is lw
                 begin
                     EN_F = 1'b0;
                     EN_D = 1'b0;
                     clr_E = 1'b1;
                 end 
-            else if (Branch_D == 1'b1 && RegWrite_E == 1'b1 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E) ) //Branch and E is ALU
+            else if (Branch_D == 1'b1 && RegWrite_E == 1'b1 && RaLink_E == 1'b0 && Mfhl_E == 1'b0 && WriteReg_E != 5'b0 && (Rs_D == WriteReg_E || Rt_D == WriteReg_E) ) //Branch and E is ALU
                 begin
                     EN_F = 1'b0;
                     EN_D = 1'b0;
@@ -77,7 +80,7 @@ module Conflict(
                     EN_D = 1'b0;
                     clr_E = 1'b1;
                 end
-            else if (J_Op_D == 3'b11 && RegWrite_E == 1'b1 && WriteReg_E != 5'b0 && Rs_D == WriteReg_E) // jr and E is ALU
+            else if (J_Op_D == 3'b11 && RegWrite_E == 1'b1 && RaLink_E == 1'b0 && Mfhl_E == 1'b0 && WriteReg_E != 5'b0 && Rs_D == WriteReg_E) // jr and E is ALU
                 begin
                     EN_F = 1'b0;
                     EN_D = 1'b0;
@@ -89,7 +92,7 @@ module Conflict(
                     EN_D = 1'b0;
                     clr_E = 1'b1;
                 end
-            else if ((start_E == 1'b1 && MD_nop_D == 1'b1) || (busy_E == 1'b1 && MD_nop_D == 1'b1))
+            else if ((Start_E == 1'b1 && MD_nop_D == 1'b1) || (Busy_E == 1'b1 && MD_nop_D == 1'b1))
                 begin
                     EN_F = 1'b0;
                     EN_D = 1'b0;
@@ -141,7 +144,11 @@ module Conflict(
     // Rs_D: Branch and jr choosing
     always @(*)
         begin
-            if (RegWrite_M == 1'b1 && Rs_D != 5'b0 && WriteReg_M == Rs_D)
+            if ((RaLink_E == 1'b1 || Mfhl_E == 1'b1) && Rs_D == WriteReg_E && Rs_D != 5'b0)
+                begin
+                    ByPass_Rs_D = `E_Data;
+                end
+            else if (RegWrite_M == 1'b1 && Rs_D != 5'b0 && WriteReg_M == Rs_D)
                 begin
                     ByPass_Rs_D = `M_Data;
                 end
@@ -154,7 +161,11 @@ module Conflict(
     // Rt_D: Branch and jr chossing
     always @(*)
         begin
-            if (RegWrite_M == 1'b1 && Rt_D != 5'b0 && WriteReg_M == Rt_D)
+            if ((RaLink_E == 1'b1 || Mfhl_E == 1'b1) && Rt_D == WriteReg_E && Rt_D != 5'b0)
+                begin
+                    ByPass_Rt_D = `E_Data;
+                end
+            else if (RegWrite_M == 1'b1 && Rt_D != 5'b0 && WriteReg_M == Rt_D)
                 begin
                     ByPass_Rt_D = `M_Data;
                 end
