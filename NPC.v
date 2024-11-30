@@ -26,6 +26,9 @@ module NPC(
 	input wire [25:0] tarAddr,
 	input wire [31:0] j_Reg,
 	input wire [2:0] J_Op,
+    input wire [31:0] EPC,
+	input wire Eret,
+
 	output wire [31:0] PC_plus_8,
 	output reg [31:0] Next_PC
     );
@@ -47,6 +50,10 @@ module NPC(
 					if (If_Branch == 1'b1)
 						begin
 							Next_PC = Branch_Addr;
+						end
+					else if (Eret == 1'b1)
+						begin
+							Next_PC = EPC;
 						end
 					else 
 						begin

@@ -72,7 +72,7 @@ module mips_txt;
 	assign i_inst_rdata = inst[((i_inst_addr - 32'h3000) >> 2) % 5120];
 
 	initial begin
-		$readmemh("code.txt", inst);
+		$readmemh("E:\\verilog\\p7\\output\\result\\hex.txt", inst);
 		for (i = 0; i < 5120; i = i + 1) data[i] <= 0;
 	end
 

@@ -27,26 +27,24 @@ module Bridge(
     input wire [31:0] WD_in,
     input wire [3:0] ByteEn,
     
-    output wire DM_WE,
     output wire Timer0_WE,
     output wire Timer1_WE,
-    output wire Int_WE,
-    output wire [31:0] RD,
+    output wire [3:0] DM_WE,
+    output wire [3:0] Int_WE,
+    output wire [31:0] RD_out,
     output wire [31:0] Addr_out,
-    output wire [31:0] WD_out,
-    output wire [3:0] ByteEn_int
+    output wire [31:0] WD_out
     );
 
     assign Addr_out = Addr_in;
-    assign ByteEn_int = ByteEn;
     assign WD_out = WD_in;
 
-    assign DM_WE = (Addr_in >= 32'h0 && Addr_in <= 32'h2fff) && (|ByteEn);
     assign Timer0_WE = (Addr_in >= 32'h7f00 && Addr_in <= 32'h7f07) && (&ByteEn);
     assign Timer1_WE = (Addr_in >= 32'h7f10 && Addr_in <= 32'h7f17) && (&ByteEn);
-    assign Int_WE = (Addr_in >= 32'h7f20 && Addr_in <= 32'h7f23) && (|ByteEn);
+    assign DM_WE = (Addr_in >= 32'h0 && Addr_in <= 32'h2fff) ? ByteEn : 4'b0;
+    assign Int_WE = (Addr_in >= 32'h7f20 && Addr_in <= 32'h7f23) ? ByteEn : 4'b0;
 
-    assign RD = (Addr_in >= 32'h0 && Addr_in <= 32'h2fff) ? DM_RD :
+    assign RD_out = (Addr_in >= 32'h0 && Addr_in <= 32'h2fff) ? DM_RD :
                 (Addr_in >= 32'h7f00 && Addr_in <= 32'h7f0b) ? Timer0_RD :
                 (Addr_in >= 32'h7f10 && Addr_in <= 32'h7f1b) ? Timer1_RD : 32'b0;
 endmodule

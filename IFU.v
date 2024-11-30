@@ -24,16 +24,16 @@ module IFU(
 	input wire clk,
 	input wire reset,
 	input wire EN_F,
+	input wire Req,
 
 	output wire [31:0] PC
     );
 	
 	// temp var
 	wire [31:0] Now_PC;
-	wire [31:0] temp;
 
 	// PC module
-	PC pc(.Next_PC(Next_PC), .clk(clk), .reset(reset), .EN_F(EN_F), 
+	PC pc(.Next_PC(Next_PC), .clk(clk), .reset(reset), .EN_F(EN_F), .Req(Req), 
 	      .Now_PC(Now_PC));
 	
 	// output PC
@@ -46,6 +46,8 @@ module PC(
 	input wire clk,
 	input wire reset,
 	input wire EN_F,		
+	input wire Req,
+
 	output wire [31:0] Now_PC
 	);
 	
@@ -58,6 +60,10 @@ module PC(
 			if (reset == 1'b1)
 				begin
 					reg_pc <= 32'b0;
+				end
+			else if (Req == 1'b1)
+				begin
+					reg_pc <= 32'h4180;
 				end
 			else if (EN_F == 1'b0)
 				begin

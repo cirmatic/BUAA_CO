@@ -1,4 +1,6 @@
 `timescale 1ns / 1ps
+`default_nettype none
+
 `define IDLE 2'b00
 `define LOAD 2'b01
 `define CNT  2'b10
@@ -27,14 +29,14 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 module TC(
-    input clk,
-    input reset,
-    input [31:2] Addr,
-    input WE,
-    input [31:0] Din,
+    input wire clk,
+    input wire reset,
+    input wire [31:2] Addr,
+    input wire WE,
+    input wire [31:0] Din,
 
-    output [31:0] Dout,
-    output IRQ
+    output wire [31:0] Dout,
+    output wire IRQ
     );
 
 	reg [1:0] state;

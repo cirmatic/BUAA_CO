@@ -22,6 +22,7 @@
 module DM(
 	input wire clk,
 	input wire reset, 
+	input wire DMExc,
 
 	input wire [31:0] A,
 	input wire [31:0] WD,
@@ -55,7 +56,7 @@ module DM(
 					m_data_byteen = WordEn;
 					m_data_wdata = 32'b0;
 				end
-			else if (WE == 1'b1)
+			else if (WE == 1'b1 && !DMExc)
 				begin
 					if (Byte == 1'b1 || Half == 1'b1)
 						begin
@@ -71,7 +72,7 @@ module DM(
 			else 
 				begin
 					m_data_wdata = 32'b0;
-				    m_data_byteen = 3'b0;
+				    m_data_byteen = 4'b0;
 				end
 		end
 	

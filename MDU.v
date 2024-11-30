@@ -22,6 +22,7 @@
 module MDU(
     input wire clk,
     input wire reset,
+    input wire Req,
 
     input wire [31:0] A,
     input wire [31:0] B,
@@ -91,7 +92,7 @@ module MDU(
                     opType <= 1'b0;
                     cnt <= 4'b0;
                 end
-            else if (Start == 1'b1)
+            else if (Start == 1'b1 && Req == 1'b0)
                 begin
                     if (MD_Op == mult || MD_Op == multu)
                         begin
@@ -108,7 +109,7 @@ module MDU(
                     busy <= 1'b1;
                     cnt <= 4'b1;
                 end
-            else if (Start == 1'b0 && busy == 1'b1)
+            else if ((Start == 1'b0 && busy == 1'b1) || (Start == 1'b1 && Req == 1'b1 && busy == 1'b1))
                 begin
                     if ((opType == 1'b0 && cnt == max_mult) || (opType == 1'b1 && cnt == max_div))
                         begin
@@ -139,7 +140,7 @@ module MDU(
                     HI <= 32'b0;
                     LO <= 32'b0;
                 end
-            else if (Start == 1'b1)
+            else if (Start == 1'b1 && Req == 1'b0)
                 begin
                      case (MD_Op)
                         mult:
@@ -193,7 +194,7 @@ module MDU(
                             end
                      endcase 
                 end
-            else if (busy == 1'b0)
+            else if (busy == 1'b0 && Req == 1'b0)
                 begin
                     case (MD_Op)
                         mthi:

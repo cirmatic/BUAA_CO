@@ -77,15 +77,28 @@ module controlUnit(
     output wire CP0Write,
 	output wire CP0toReg,
 	output wire Eret, 
+	output wire AriOv,
+	output wire DMOv,
 	output reg [2:0] J_Op,
 	output reg [2:0] Branch_Op,
 	output reg [3:0] ALU_Op,
-	output reg [3:0] MD_Op
+	output reg [3:0] MD_Op,
+	output wire [6:2] ExcCode
     );
 
 	// var
 	wire add, sub, ori, lui, j, jal, jr, lw, sw, beq, bne, lb, lbu, sb, bgtz, lh, sh, 
-	and_instr, or_instr, slt, sltu, addi, andi, mult, multu, div, divu, mfhi, mflo, mthi, mtlo, mtc0, mfc0, syscall, eret;
+	and_instr, or_instr, slt, sltu, addi, andi, mult, multu, div, divu, mfhi, mflo, mthi, mtlo, 
+	mtc0, mfc0, syscall, eret, nop;
+	
+	parameter Syscall = 5'd8;
+	parameter RI = 5'd10;
+
+	// Exception
+	assign ExcCode = (syscall == 1'b1) ? Syscall :
+	                 ( (add | sub | ori | lui | j | jal | jr | lw | sw | beq | bne | lb | lbu | sb | bgtz | lh | sh | 
+					 and_instr | or_instr | slt | sltu | addi | andi | mult | multu | div | divu | mfhi | mflo | mthi | mtlo | 
+	                 mtc0 | mfc0 | syscall | eret | nop) == 1'b0 ) ? RI : 5'b0;
 
 	// output assign
 	assign BHExt = lb | lh;
@@ -105,6 +118,8 @@ module controlUnit(
 	assign CP0Write = mtc0;
 	assign CP0toReg = mfc0;
 	assign Eret = eret;
+	assign AriOv = add | sub | addi;
+	assign DMOv = sw | lw | sh | lh | sb | lb | lbu;
 
 	// J_Op
 	always @(*)
@@ -227,6 +242,7 @@ module controlUnit(
 		end
 		
 	// recognize operation
+	assign nop = (opcode == 6'b000000) && (CP0code == 5'b00000) && (funct == 6'b000000);
 	assign add = (opcode == 6'b000000) && (funct == `add);
 	assign sub = (opcode == 6'b000000) && (funct == `sub);
 	assign and_instr = (opcode == 6'b000000 && funct == `and);

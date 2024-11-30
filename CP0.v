@@ -36,7 +36,8 @@ module CP0(
     input wire WE,
     input wire BD_in,
     input wire EXL_Clr,
-    input wire [4:0] CP0_Addr,
+    input wire [4:0] CP0_WAddr,
+    input wire [4:0] CP0_RAddr,
     input wire [4:0] ExcCode_in,
     input wire [5:0] HWInt,
     input wire [31:0] CP0_WD,
@@ -49,20 +50,22 @@ module CP0(
 
     integer i = 0;
     wire IntReq, ExcReq;
-    reg [31:0] SR, Cause, EPC;
+    reg [31:0] SR = 32'b0; 
+    reg [31:0] Cause = 32'b0; 
+    reg [31:0] EPC = 32'b0;
 
     //  EPC out
     assign EPC_out = { EPC[31:2], 2'b0 };
 
     // Exception signal 
-    assign IntReq = ( (|(`IM & `IP)) & !`EXL & `IE);
-    assign ExcReq = ( (|ExcCode_in) & !`EXL & `IE);
+    assign IntReq = ( (|(`IM & HWInt)) & (!`EXL) & `IE );
+    assign ExcReq = ( (|ExcCode_in) & (!`EXL) );
     assign Req = IntReq | ExcReq;
 
     //read register
-    assign CP0_RD = (CP0_Addr == `SR) ? SR :
-                    (CP0_Addr == `Cause) ? Cause :
-                    (CP0_Addr == `EPC) ? EPC : 32'b0;
+    assign CP0_RD = (CP0_RAddr == `SR) ? SR :
+                    (CP0_RAddr == `Cause) ? Cause :
+                    (CP0_RAddr == `EPC) ? EPC : 32'b0;
 
     // write register 
     always @(posedge clk)
@@ -95,10 +98,15 @@ module CP0(
                             EPC <= VPC;
                         end
                 end
+            else if (EXL_Clr == 1'b1)
+                begin
+                    `IP <= HWInt;
+                    `EXL <= 1'b0;
+                end
             else if (WE == 1'b1 )
                 begin
                     `IP <= HWInt;
-                    case (CP0_Addr)
+                    case (CP0_WAddr)
                         `SR: 
                             begin
                                 SR <= CP0_WD;
