@@ -40,16 +40,19 @@ module Conflict(
     input wire Busy_E,
     input wire RaLink_E, 
     input wire Mfhl_E,
+    input wire CP0Write_E,
 
     input wire MemtoReg_M,
     input wire RegWrite_M,
     input wire [4:0] WriteReg_M,
+    input wire CP0Write_M,
 
     input wire [4:0] WriteReg_W,
     input wire RegWrite_W,
 
     output reg [2:0] ByPass_Rs_D,
     output reg [2:0] ByPass_Rt_D, 
+    output reg [2:0] ByPass_EPC_D,
 
     output reg [2:0] ByPass_SrcA_E,
     output reg [2:0] ByPass_SrcB_E,
@@ -107,7 +110,7 @@ module Conflict(
         end
     
 
-    // Src_A_E choosing
+    // New_RD1_E choosing
     always @(*)
         begin
             if (Rs_E != 5'b0 && Rs_E == WriteReg_M && RegWrite_M == 1'b1)
@@ -124,7 +127,7 @@ module Conflict(
                 end
         end
 
-    // Src_B_E and MemData choosing
+    // New_RD2_E choosing
     always @(*)
         begin
             if (Rt_E != 5'b0 && Rt_E == WriteReg_M && RegWrite_M == 1'b1)
@@ -173,7 +176,23 @@ module Conflict(
                 begin
                     ByPass_Rt_D = `Original_Data;
                 end
+        end
 
+    // EPC: NPC chosse from mtc0
+    always @(*)
+        begin
+            if (CP0Write_E == 1'b1)
+                begin
+                    ByPass_EPC_D = `E_Data;
+                end
+            else if (CP0Write_M == 1'b1)
+                begin
+                    ByPass_EPC_D = `M_Data;
+                end
+            else
+                begin
+                    ByPass_EPC_D = `Original_Data;
+                end
         end
 
 endmodule

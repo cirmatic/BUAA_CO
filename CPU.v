@@ -93,11 +93,12 @@ module CPU(
 	// Exception 
 	wire [6:2] ExcCode_D;
 	// CP0 line
-	wire [31:0] EPC_M;
+	wire [31:0] EPC, EPC_M;
 	// ByPass line
 	wire [31:0] RegData_E;
 	wire [31:0] RegData_M;
 	wire [2:0] ByPass_Rs_D, ByPass_Rt_D;
+	wire [2:0] ByPass_EPC_D;
 	// controlUnit line
 	wire [5:0] opcode_D, funct_D;
 	wire [4:0] CP0code_D;
@@ -130,6 +131,9 @@ module CPU(
 
 	// Exception
 	assign ExcCode_D = ( (|ExcCode_ctrl_D) == 1'b1) ? ExcCode_ctrl_D : ExcCode_DF;
+	// CP0 line
+	assign EPC = (ByPass_EPC_D == 3'b1) ? RegData_E :
+	             (ByPass_EPC_D == 3'b10) ? RegData_M : EPC_M;
 	// controlUnit input
 	assign opcode_D = Instr_D[31:26];
 	assign funct_D = Instr_D[5:0];
@@ -161,7 +165,7 @@ module CPU(
 	.Branch_Op(Branch_Op_D), .ALU_Op(ALU_Op_D), .MD_Op(MD_Op_D), .MD_nop(MD_nop_D), .CP0Write(CP0Write_D), .CP0toReg(CP0toReg_D), .Eret(Eret_D), 
 	.ExcCode(ExcCode_ctrl_D), .AriOv(AriOv_D), .DMOv(DMOv_D));
 
-	NPC npc(.PC(PC_D), .J_Op(J_Op_D), .j_Reg(j_Reg_D), .If_Branch(If_Branch_D), .tarAddr(tarAddr_D), .offset(offset_D), .EPC(EPC_M), .Eret(Eret_D),
+	NPC npc(.PC(PC_D), .J_Op(J_Op_D), .j_Reg(j_Reg_D), .If_Branch(If_Branch_D), .tarAddr(tarAddr_D), .offset(offset_D), .EPC(EPC), .Eret(Eret_D),
 	  .PC_plus_8(PC_plus_8_D), .Next_PC(Next_PC_D));
 
 	Branch branch(.Branch(Branch_D), .RD1(Branch_RD1_D), .RD2(Branch_RD2_D), .Branch_Op(Branch_Op_D),
@@ -388,9 +392,11 @@ module CPU(
 
 	// Conflict Unit
 	Conflict conflict(.Branch_D(Branch_D), .J_Op_D(J_Op_D), .Rs_D(Rs_D), .Rt_D(Rt_D), .MD_nop_D(MD_nop_D),
-	.Rs_E(Rs_E), .Rt_E(Rt_E), .RegWrite_E(RegWrite_E), .MemtoReg_E(MemtoReg_E), .WriteReg_E(WriteReg_E), .Start_E(Start_E), .Busy_E(Busy_E), .RaLink_E(RaLink_E), .Mfhl_E(Mfhl_E),
-	.MemtoReg_M(MemtoReg_M),  .RegWrite_M(RegWrite_M), .WriteReg_M(WriteReg_M), .WriteReg_W(WriteReg_W), .RegWrite_W(RegWrite_W),
-			.ByPass_Rs_D(ByPass_Rs_D), .ByPass_Rt_D(ByPass_Rt_D), .ByPass_SrcA_E(ByPass_SrcA_E), .ByPass_SrcB_E(ByPass_SrcB_E), .EN_F(EN_F), .EN_D(EN_D), .clr_E(clr_E));
+	.Rs_E(Rs_E), .Rt_E(Rt_E), .RegWrite_E(RegWrite_E), .MemtoReg_E(MemtoReg_E), .WriteReg_E(WriteReg_E), .Start_E(Start_E), .Busy_E(Busy_E), .RaLink_E(RaLink_E), 
+	.Mfhl_E(Mfhl_E), .CP0Write_E(CP0Write_E),
+	.MemtoReg_M(MemtoReg_M),  .RegWrite_M(RegWrite_M), .WriteReg_M(WriteReg_M), .WriteReg_W(WriteReg_W), .RegWrite_W(RegWrite_W), .CP0Write_M(CP0Write_M),
+			.ByPass_Rs_D(ByPass_Rs_D), .ByPass_Rt_D(ByPass_Rt_D), .ByPass_EPC_D(ByPass_EPC_D), .ByPass_SrcA_E(ByPass_SrcA_E), .ByPass_SrcB_E(ByPass_SrcB_E), 
+	.EN_F(EN_F), .EN_D(EN_D), .clr_E(clr_E));
 
 endmodule
 

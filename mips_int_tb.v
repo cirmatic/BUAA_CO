@@ -72,7 +72,7 @@ module mips_txt;
 	assign i_inst_rdata = inst[((i_inst_addr - 32'h3000) >> 2) % 5120];
 
 	initial begin
-		$readmemh("E:\\verilog\\p7\\output\\result\\hex.txt", inst);
+		$readmemh("E:\\verilog\\p7\\code.txt", inst);
 		for (i = 0; i < 5120; i = i + 1) data[i] <= 0;
 	end
 
@@ -111,7 +111,7 @@ module mips_txt;
 
 	assign fixed_macroscopic_pc = macroscopic_pc & 32'hfffffffc;
 
-	parameter target_pc = 32'h00003010;
+	parameter target_pc = 32'h00008000;
 
 	integer count;
 
