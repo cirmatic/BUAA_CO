@@ -103,7 +103,7 @@ module CP0(
                     `IP <= HWInt;
                     `EXL <= 1'b0;
                 end
-            else if (WE == 1'b1 )
+            else if (WE == 1'b1)
                 begin
                     `IP <= HWInt;
                     case (CP0_WAddr)

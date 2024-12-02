@@ -285,7 +285,7 @@ module CPU(
 	wire [6:2] ExcCode_M;
 	reg LoadExc_M, StoreExc_M;
 	wire Word_M;
-	wire DMExc_M;
+	wire DMReq_M;
 	// DM line 
 	wire [31:0] Addr_M;
 
@@ -297,7 +297,7 @@ module CPU(
 	assign Word_M = (MemtoReg_M == 1'b1 || MemWrite_M == 1'b1) && ( !(Half_M == 1'b1 || Byte_M == 1'b1) );
 	assign ExcCode_M = (MemtoReg_M == 1'b1 && LoadExc_M == 1'b1) ? `AdEL :
 	                   (MemWrite_M == 1'b1 && StoreExc_M == 1'b1) ? `AdES : ExcCode_temp_M;
-	assign DMExc_M = LoadExc_M || StoreExc_M;
+	assign DMReq_M = Req;
 	/**LoadExc_M**/
 	always @(*)
 	    begin
@@ -353,7 +353,7 @@ module CPU(
 	assign m_data_addr = Addr_M;
 	assign macroscopic_pc = PC_M;
 
-	DM dm(.clk(clk), .reset(reset), .A(Addr_M), .WD(MemData_M), .Byte(Byte_M), .Half(Half_M), .BHExt(BHExt_M), .WE(MemWrite_M), .m_data_rdata(m_data_rdata), .DMExc(DMExc_M),
+	DM dm(.clk(clk), .reset(reset), .A(Addr_M), .WD(MemData_M), .Byte(Byte_M), .Half(Half_M), .BHExt(BHExt_M), .WE(MemWrite_M), .m_data_rdata(m_data_rdata), .DMReq(DMReq_M),
 		.m_data_wdata(m_data_wdata), .m_data_byteen(m_data_byteen), .RD(ReadData_M));
 
 	CP0 cp0(.clk(clk), .reset(reset), .WE(CP0Write_M), .BD_in(BD_M), .EXL_Clr(Eret_M), .CP0_WAddr(WriteReg_M), .CP0_RAddr(CP0tarReg_M), .ExcCode_in(ExcCode_M), 

@@ -203,7 +203,7 @@ module DtoE(
                     PC_plus_8 <= 32'b0;
                     PC <= (Req == 1'b1) ? 32'h4180 : PC_D2;
                     ExcCode <= 5'b0;
-                    BD <= 1'b0;
+                    BD <= (Req == 1'b1) ? 1'b0 : BD_D2;
                     AriOv <= 1'b0;
                     DMOv <= 1'b0;
                 end

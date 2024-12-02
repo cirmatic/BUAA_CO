@@ -72,6 +72,7 @@ module mips_txt;
 	assign i_inst_rdata = inst[((i_inst_addr - 32'h3000) >> 2) % 5120];
 
 	initial begin
+//		$readmemh("D:\\coKiller\\coKiller5.1\\p7\\output\\result\\hex.txt", inst);
 		$readmemh("E:\\verilog\\p7\\code.txt", inst);
 		for (i = 0; i < 5120; i = i + 1) data[i] <= 0;
 	end
@@ -111,14 +112,14 @@ module mips_txt;
 
 	assign fixed_macroscopic_pc = macroscopic_pc & 32'hfffffffc;
 
-	parameter target_pc = 32'h00008000;
+	parameter target_pc = 32'h00003010;
 
 	integer count;
 
 	initial begin
 		count = 0;
 	end
-
+/*
 	always @(negedge clk) begin
 		if (reset) begin
 			interrupt = 0;
@@ -137,6 +138,168 @@ module mips_txt;
 			end
 		end
 	end
+*/
+	reg [31:0] need_interrupt = 100;
+
+	always @(negedge clk) begin
+		if (reset) begin
+			interrupt = 0;
+		end
+		else begin
+			if (interrupt) begin
+				if (|m_int_byteen && (m_int_addr & 32'hfffffffc) == 32'h7f20) begin
+					interrupt = 0;
+				end
+			end
+		else if (~reset) begin
+			if (need_interrupt == 32'd100 && fixed_macroscopic_pc == 32'h3010) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd99 && fixed_macroscopic_pc == 32'h3014) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd98 && fixed_macroscopic_pc == 32'h3018) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd97 && fixed_macroscopic_pc == 32'h301c) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd96 && fixed_macroscopic_pc == 32'h3020) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd95 && fixed_macroscopic_pc == 32'h3024) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd94 && fixed_macroscopic_pc == 32'h3028) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd93 && fixed_macroscopic_pc == 32'h302c) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd92 && fixed_macroscopic_pc == 32'h3030) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd91 && fixed_macroscopic_pc == 32'h3034) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd90 && fixed_macroscopic_pc == 32'h3038) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd89 && fixed_macroscopic_pc == 32'h303c) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 2;
+			end
+			if (need_interrupt == 32'd87 && fixed_macroscopic_pc == 32'h3044) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd86 && fixed_macroscopic_pc == 32'h3048) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd85 && fixed_macroscopic_pc == 32'h304c) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd84 && fixed_macroscopic_pc == 32'h3050) begin
+					interrupt <= 1;
+					need_interrupt <= need_interrupt - 1;
+			end
+			if (need_interrupt == 32'd83 && fixed_macroscopic_pc == 32'h3054) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd82 && fixed_macroscopic_pc == 32'h3058) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd81 && fixed_macroscopic_pc == 32'h305c) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd80 && fixed_macroscopic_pc == 32'h3060) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd79 && fixed_macroscopic_pc == 32'h3064) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd78 && fixed_macroscopic_pc == 32'h3068) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd77 && fixed_macroscopic_pc == 32'h306c) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd76 && fixed_macroscopic_pc == 32'h3070) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd75 && fixed_macroscopic_pc == 32'h3074) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd74 && fixed_macroscopic_pc == 32'h3078) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd73 && fixed_macroscopic_pc == 32'h307c) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd72 && fixed_macroscopic_pc == 32'h3080) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd71 && fixed_macroscopic_pc == 32'h3084) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd70 && fixed_macroscopic_pc == 32'h3088) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd69 && fixed_macroscopic_pc == 32'h308c) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd68 && fixed_macroscopic_pc == 32'h3090) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd67 && fixed_macroscopic_pc == 32'h3094) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd66 && fixed_macroscopic_pc == 32'h3098) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd65 && fixed_macroscopic_pc == 32'h309c) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+							if (need_interrupt == 32'd64 && fixed_macroscopic_pc == 32'h30a0) begin
+				interrupt <= 1;
+				need_interrupt <= need_interrupt - 1;
+				end
+				
+		end
+	end
+end
 
 	always #2 clk <= ~clk;
 
